@@ -1,0 +1,14 @@
+# Makes thesiskit.py importable from any script (pip install -e . in
+# requirements.txt). Only thesiskit is exposed; build.py, snapshot.py and
+# backup.py stay plain scripts.
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "build-thesis-fast"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"  # 3.14: no wheels yet for fiona (via losalamos)
+
+[tool.setuptools]
+py-modules = ["thesiskit"]

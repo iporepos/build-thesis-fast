@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "defaultMode": "default",
+    "allow": ["Read", "Glob", "Grep", "Edit(*)", "Write(*)",
+      "Bash(.venv/Scripts/python build.py)",
+      "Bash(.venv/Scripts/python build.py *)",
+      "Bash(.venv/Scripts/python snapshot.py)",
+      "Bash(.venv/Scripts/python snapshot.py *)",
+      "Bash(.venv/Scripts/python .claude/skills/polish/check_latex.py *)"],
+    "ask": [],
+    "deny": [
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)"
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+% ==============================================================
+% approval.tex — Academic
+% Approval page with the committee signature lines. Members come
+% from [[committee]] in thesis.toml, rendered into \DocCommittee
+% (definitions/metadata.tex). Overlay from build-thesis-fast.
+% ==============================================================
+
+\thispagestyle{frontmatter}
+
+% --------------------------------------------------------------
+% One signature block
+% Usage: \committeemember{name}{institution}{role}
+\newcommand{\committeemember}[3]{%
+    \vspace{14mm}
+    {\color{RuleColor}\rule{0.7\textwidth}{0.4pt}}\\[1mm]
+    {\bfseries #1}\\\relax% \relax: a value starting with "[" is not read as \\[<length>]
+    #2\\\relax
+    {\itshape #3}\par
+}
+
+\begin{center}
+    \sffamily
+    {\large\bfseries \DocAuthor}
+
+    \vspace{5mm}
+
+    {\setstretch{1.2}\large \DocTitle\par}
+\end{center}
+
+\vspace{5mm}
+
+\begin{adjustwidth}{70mm}{0mm}
+    \small\sffamily \DocNature
+\end{adjustwidth}
+
+\vspace{8mm}
+
+\begin{center}
+    \sffamily\small
+    \trApprovedOn: \DocCity, \DocApprovalDate
+
+    \setstretch{1}
+    \DocCommittee
+\end{center}
+
+\clearpage

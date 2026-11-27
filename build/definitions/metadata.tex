@@ -1,0 +1,102 @@
+% ==============================================================
+% metadata.tex — GENERATED from thesis.toml by build.py
+% Do not edit: changes are overwritten on every build.
+% ==============================================================
+
+% --------------------------------------------------------------
+% Switches
+\newcommand{\IsDraft}{false}
+\newcommand{\ShowLineNumbers}{true}
+\newcommand{\ShowCatalog}{true}
+\newcommand{\ShowSourceCode}{true}
+\newcommand{\ShowChapterCovers}{true}
+\newcommand{\DocKind}{phd}
+
+% --------------------------------------------------------------
+% Content
+\newcommand{\DocTitle}{[Thesis Title: A Long and Descriptive Title Spanning More Than One Line]}
+\newcommand{\DocSubtitle}{}
+\newcommand{\DocKeywords}{[Keyword One]; [Keyword Two]; [Keyword Three]}
+\newcommand{\DocKeywordsAlt}{[Palavra-chave Um]; [Palavra-chave Dois]; [Palavra-chave Três]}
+
+% --------------------------------------------------------------
+% Authorship
+\newcommand{\DocAuthorName}{[Author First Names]}
+\newcommand{\DocAuthorLastName}{[Author Last Name]}
+\newcommand{\DocAuthor}{\DocAuthorName\ \DocAuthorLastName}
+
+% --------------------------------------------------------------
+% Institution
+\newcommand{\DocInstitution}{[University Name]}
+\newcommand{\DocInstitute}{[Institute or Faculty Name]}
+\newcommand{\DocProgram}{[Graduate Program in Something]}
+\newcommand{\DocLogo}{images/logo.png}
+
+% --------------------------------------------------------------
+% Type and degree, resolved from \DocKind
+\ifdefstring{\DocKind}{phd}{%
+    \newcommand{\DocType}{\trTypePhd}
+    \newcommand{\DocDegree}{\trDegreePhd}
+}{}
+\ifdefstring{\DocKind}{master}{%
+    \newcommand{\DocType}{\trTypeMaster}
+    \newcommand{\DocDegree}{\trDegreeMaster}
+}{}
+\ifdefstring{\DocKind}{bachelor}{%
+    \newcommand{\DocType}{\trTypeBachelor}
+    \newcommand{\DocDegree}{\trDegreeBachelor}
+}{}
+\providecommand{\DocType}{[Unknown kind: \DocKind]}
+\providecommand{\DocDegree}{[Unknown kind: \DocKind]}
+
+\newcommand{\DocNature}{\DocType\ submitted to the \DocProgram\ of the \DocInstitution, in partial fulfillment of the requirements for the degree of \DocDegree.}
+
+% --------------------------------------------------------------
+% Supervision
+\newcommand{\DocAdvisor}{Prof. Dr. [Advisor Name]}
+\newcommand{\DocCoAdvisor}{Prof. Dr. [Co-advisor Name]}
+
+% --------------------------------------------------------------
+% Committee -- \committeemember is defined in partials/approval.tex
+\newcommand{\DocCommittee}{%
+    \committeemember{Prof. Dr. [Advisor Name]}{[University Name]}{\trAdvisor}%
+    \committeemember{Prof. Dr. [Examiner B Name]}{[Examiner B Institution]}{\trExaminer}%
+    \committeemember{Prof. Dr. [Examiner C Name]}{[Examiner C Institution]}{\trExaminer}%
+}
+
+% --------------------------------------------------------------
+% Context
+\newcommand{\DocCity}{[City]}
+\newcommand{\DocYear}{\the\year}
+\newcommand{\DocDate}{\DTMtoday}
+\newcommand{\DocApprovalDate}{[Month Day, Year]}
+
+% --------------------------------------------------------------
+% Front matter extras
+\newcommand{\DocDedication}{To [someone], for [something].}
+\newcommand{\DocEpigraphQuote}{Our mistake is not that we take our theories too seriously, but that we do not take them seriously enough.}
+\newcommand{\DocEpigraphAuthor}{Steven Weinberg}
+\newcommand{\DocRepository}{https://doi.org/10.5281/zenodo.0000000}
+
+% --------------------------------------------------------------
+% Catalog record
+\newcommand{\DocCatalogImage}{}
+\newcommand{\DocCatalogSubjects}{1. [Subject one]. 2. [Subject two]. 3. [Subject three].}
+
+% --------------------------------------------------------------
+% Chapter titles
+\newcommand{\ChapterIntroTitle}{Introduction}
+\newcommand{\ChapterATitle}{[Theoretical Chapter Title]}
+\newcommand{\ChapterBTitle}{[Applied Chapter Title]}
+\newcommand{\ChapterConclusionTitle}{Conclusion}
+
+% --------------------------------------------------------------
+% Identifiers
+\newcommand{\DocFileID}{[File ID]}
+\newcommand{\DocVersion}{[Version]}
+
+% --------------------------------------------------------------
+% Draft watermark
+\ifdefstring{\IsDraft}{true}{
+    \usepackage{draftwatermark}
+}{}

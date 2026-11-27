@@ -1,0 +1,134 @@
+# ==============================================================
+# thesis.toml
+# Single source of truth for the thesis metadata. Every build
+# regenerates thesis/definitions/metadata.tex from this file, so
+# edit values HERE, not in the .tex file.
+#
+# Values are LaTeX. Bare &, %, # and _ are escaped for you.
+# For backslashes (math, commands) use SINGLE quotes -- TOML treats
+# "\t" in double quotes as a tab:
+#   title = 'Effects of $\alpha$ on \textit{E. coli}'   # right
+#   title = "Effects of $\alpha$ on \textit{E. coli}"   # wrong
+# ==============================================================
+
+# --------------------------------------------------------------
+# Document
+[document]
+kind = "phd"                  # phd | master | bachelor
+title = "[Thesis Title: A Long and Descriptive Title Spanning More Than One Line]"
+subtitle = ""                 # empty hides it
+keywords = ["[Keyword One]", "[Keyword Two]", "[Keyword Three]"]
+keywords_alt = ["[Palavra-chave Um]", "[Palavra-chave Dois]", "[Palavra-chave Três]"]
+draft = false                 # true adds a DRAFT watermark
+line_numbers = true           # handy for committee reviews, off for the final deposit
+file_id = "[File ID]"
+version = "[Version]"
+
+# --------------------------------------------------------------
+# Author
+[author]
+first_names = "[Author First Names]"
+last_name = "[Author Last Name]"
+
+# --------------------------------------------------------------
+# Institution
+[institution]
+university = "[University Name]"
+institute = "[Institute or Faculty Name]"
+program = "[Graduate Program in Something]"
+city = "[City]"
+logo = "images/logo.png"      # relative to thesis/; empty hides it
+
+# --------------------------------------------------------------
+# Supervision
+[supervision]
+advisor = "Prof. Dr. [Advisor Name]"
+coadvisor = "Prof. Dr. [Co-advisor Name]"   # empty hides it
+
+# --------------------------------------------------------------
+# Committee -- one [[committee]] block per member, in signing order.
+# role: "advisor", "coadvisor", "examiner" or any free text.
+# institution defaults to [institution].university when omitted.
+[[committee]]
+name = "Prof. Dr. [Advisor Name]"
+role = "advisor"
+
+[[committee]]
+name = "Prof. Dr. [Examiner B Name]"
+institution = "[Examiner B Institution]"
+role = "examiner"
+
+[[committee]]
+name = "Prof. Dr. [Examiner C Name]"
+institution = "[Examiner C Institution]"
+role = "examiner"
+
+# --------------------------------------------------------------
+# Dates -- empty year/date fall back to the build date
+[dates]
+year = ""
+date = ""
+approval = "[Month Day, Year]"
+
+# --------------------------------------------------------------
+# Front matter extras
+[extras]
+dedication = "To [someone], for [something]."
+epigraph_quote = "Our mistake is not that we take our theories too seriously, but that we do not take them seriously enough."
+epigraph_author = "Steven Weinberg"
+repository = "https://doi.org/10.5281/zenodo.0000000"
+
+# --------------------------------------------------------------
+# Optional pages -- true shows the page, false leaves it out
+[pages]
+catalog = true                # catalog record (ficha catalográfica), back of the title page
+source_code = true            # "Source code" page linking to [extras].repository
+chapter_covers = true         # full-page image + text before chapters (\chaptercover in thesis/content.tex)
+
+# --------------------------------------------------------------
+# Catalog record (ficha catalográfica)
+# image empty -> record typeset from metadata; set a path to use
+# the image issued by the institutional library instead.
+[catalog]
+image = ""
+subjects = ["[Subject one]", "[Subject two]", "[Subject three]"]
+
+# --------------------------------------------------------------
+# Chapter titles -- each key K becomes \ChapterKTitle, used by the
+# chapter files (\chapter{\ChapterKTitle}). Keys must be letters only.
+[chapters]
+Intro = "Introduction"
+A = "[Theoretical Chapter Title]"
+B = "[Applied Chapter Title]"
+Conclusion = "Conclusion"
+
+# --------------------------------------------------------------
+# Data -- name = file or folder. Scripts get the path with
+#   from thesiskit import data;  data("survey")
+# Light data goes in data/ (relative paths start at the project
+# folder). Heavy data stays where it is: give its full path, with
+# forward slashes (D:/gis/...) or single quotes ('D:\gis\...').
+[data]
+# survey = "data/survey.xlsx"
+# landcover = "D:/gis/landcover_2020.tif"
+# census = "D:/datasets/census/"
+
+# --------------------------------------------------------------
+# Snapshots -- python snapshot.py saves a light version (no data,
+# no reference PDFs) into snapshots/. include: files or folders.
+# exclude: names to skip anywhere ("*.tmp"), or project paths
+# when the pattern has a "/" ("references/library/*.pdf").
+[snapshot]
+include = ["thesis.toml", "thesis", "scripts", "agents", "references/library"]
+exclude = ["__pycache__", ".ipynb_checkpoints", "references/library/*.pdf"]
+
+# --------------------------------------------------------------
+# Backup -- python backup.py copies the current state, light data
+# included, to a safe place OUTSIDE the project: a synced folder
+# (OneDrive, Google Drive, Dropbox) or an external drive.
+# cache/ and heavy data are never included.
+[backup]
+destination = ""              # e.g. "C:/Users/you/OneDrive/thesis-backups"
+keep = 10                     # newest backups kept at the destination
+include = ["thesis.toml", "thesis", "scripts", "agents", "references", "data"]
+exclude = ["__pycache__", ".ipynb_checkpoints"]
