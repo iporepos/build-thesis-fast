@@ -16,29 +16,40 @@ import argparse
 import re
 import shutil
 import sys
+import tomllib
 
 from losalamos.documents import Academic, DocumentTeX, LatexCompileError
 
-import references
+import parse_refs
 from thesiskit import ROOT, load_config, missing_data
 
 FILE_PDF = ROOT / "thesis.pdf"
 FOLDER_BUILD = ROOT / "build"  # LaTeX machinery, never edited by hand
 FOLDER_THESIS = ROOT / "thesis"  # author content
 FOLDER_OVERLAY = ROOT / "overlay"
-FILE_METADATA = FOLDER_BUILD / "definitions" / "metadata.tex"
 FILE_BIB = FOLDER_BUILD / "references.bib"  # generated from references/library
+
+# Generated from thesis.toml on every build
+FILE_METADATA = FOLDER_BUILD / "definitions" / "metadata.tex"
+FILE_TRANSLATIONS = FOLDER_BUILD / "definitions" / "translations.tex"
+FILE_LANGUAGE = FOLDER_BUILD / "config" / "language.tex"
+FILE_BIBLIOGRAPHY = FOLDER_BUILD / "config" / "bibliography.tex"
+FILE_STRINGS = FOLDER_BUILD / "definitions" / "translations.toml"  # data for translations.tex
 
 # Template entries moved from build/ to thesis/ at init (the template's
 # references.bib stays in build/ and is overwritten by the library on build)
 CONTENT = ["chapters", "frontmatter", "content.tex", "appendix.tex", "images"]
 
 KINDS = ("phd", "master", "bachelor")
-ROLES = {
-    "advisor": r"\trAdvisor",
-    "coadvisor": r"\trCoAdvisor",
-    "examiner": r"\trExaminer",
-}
+GENDERS = ("m", "f")
+
+# [document].language -> babel and cleveref language name
+LANGUAGES = {"en": "english", "pt-BR": "brazilian"}
+CITATION_STYLES = ("ieee", "abnt", "apa", "authoryear", "numeric")
+DEFAULT_CITATION = {"en": "ieee", "pt-BR": "abnt"}
+
+# Committee role -> translations.toml key
+ROLES = {"advisor": "Advisor", "coadvisor": "CoAdvisor", "examiner": "Examiner"}
 
 
 # FUNCTIONS -- Metadata
@@ -58,21 +69,83 @@ def tex_bool(value):
     return "true" if value else "false"
 
 
-def render_committee(members, university):
+def check_gender(value, where):
+    value = (value or "m").lower()
+    if value not in GENDERS:
+        raise SystemExit(f"thesis.toml: {where} must be 'm' or 'f', got {value!r}")
+    return value
+
+
+def pick(value, gender="m", kind="phd"):
+    """A translations.toml value: a string, or a {m, f} or {phd, master, bachelor} table."""
+    if isinstance(value, dict):
+        return value[kind] if kind in value else value[gender]
+    return value
+
+
+def resolve_language(config):
+    """(language, language_alt, citation_style) from [document], validated."""
+    doc = config["document"]
+    language = doc.get("language", "en")
+    alt = doc.get("language_alt") or ("pt-BR" if language == "en" else "en")
+    for key, value in (("language", language), ("language_alt", alt)):
+        if value not in LANGUAGES:
+            raise SystemExit(f"thesis.toml: [document].{key} must be one of {tuple(LANGUAGES)}, got {value!r}")
+    style = doc.get("citation_style") or DEFAULT_CITATION[language]
+    if style not in CITATION_STYLES:
+        raise SystemExit(f"thesis.toml: [document].citation_style must be one of {CITATION_STYLES}, got {style!r}")
+    return language, alt, style
+
+
+def load_strings(language):
+    with open(FILE_STRINGS, "rb") as f:
+        return tomllib.load(f)[language]
+
+
+def render_committee(members, university, strings):
     lines = []
-    for member in members:
+    for i, member in enumerate(members, start=1):
         role = member.get("role", "examiner")
+        gender = check_gender(member.get("gender"), f"[[committee]] #{i} gender")
+        label = pick(strings[ROLES[role.lower()]], gender) if role.lower() in ROLES else tex(role)
         lines.append(
             "    \\committeemember{{{}}}{{{}}}{{{}}}%".format(
                 tex(member["name"]),
                 tex(member.get("institution", university)),
-                ROLES.get(role.lower(), tex(role)),
+                label,
             )
         )
     return "\n".join(lines)
 
 
-def render_metadata(config):
+def render_translations(config, strings):
+    """\\tr<Key> macros and theorem names, gendered strings resolved per person."""
+    kind = config["document"]["kind"]
+    sup = config["supervision"]
+    author_gender = check_gender(config["author"].get("gender"), "[author].gender")
+
+    # Whose gender a string follows; anything else follows the author
+    # (degrees: Doutor/Doutora). Examiner is resolved per member instead.
+    genders = {
+        "Advisor": check_gender(sup.get("advisor_gender"), "[supervision].advisor_gender"),
+        "CoAdvisor": check_gender(sup.get("coadvisor_gender"), "[supervision].coadvisor_gender"),
+        "Examiner": "m",
+    }
+
+    lines = [
+        "% GENERATED from thesis.toml and translations.toml by build.py -- do not edit",
+        "",
+    ]
+    for key, value in strings.items():
+        if key != "theorems":
+            lines.append(f"\\newcommand{{\\tr{key}}}{{{pick(value, genders.get(key, author_gender), kind)}}}")
+    lines.append("")
+    for name, value in strings["theorems"].items():  # read by design/theorems.tex
+        lines.append(f"\\providecommand{{\\{name}name}}{{}}\\renewcommand{{\\{name}name}}{{{value}}}")
+    return "\n".join(lines) + "\n"
+
+
+def render_metadata(config, strings):
     doc = config["document"]
     author = config["author"]
     inst = config["institution"]
@@ -116,7 +189,8 @@ def render_metadata(config):
         logo=inst.get("logo", ""),
         advisor=tex(sup["advisor"]),
         coadvisor=tex(sup.get("coadvisor", "")),
-        committee=render_committee(config.get("committee", []), inst["university"]),
+        committee=render_committee(config.get("committee", []), inst["university"], strings),
+        nature=tex(doc["nature"]) if doc.get("nature") else r"\trNature",
         city=tex(inst.get("city", "")),
         year=tex(dates.get("year") or r"\the\year"),
         date=tex(dates.get("date") or r"\DTMtoday"),
@@ -133,10 +207,19 @@ def render_metadata(config):
     )
 
 
-def write_metadata(config=None):
+def write_generated(config=None):
+    """Render every file thesis.toml controls: metadata, translations, language, citation style."""
     if config is None:
         config = load_config()
-    FILE_METADATA.write_text(render_metadata(config), encoding="utf-8")
+    language, alt, style = resolve_language(config)
+    strings = load_strings(language)
+
+    FILE_METADATA.write_text(render_metadata(config, strings), encoding="utf-8")
+    FILE_TRANSLATIONS.write_text(render_translations(config, strings), encoding="utf-8")
+    FILE_LANGUAGE.write_text(
+        LANGUAGE_TEMPLATE.format(main=LANGUAGES[language], alt=LANGUAGES[alt]), encoding="utf-8"
+    )
+    FILE_BIBLIOGRAPHY.write_text(BIBLIOGRAPHY_TEMPLATE.format(style=style), encoding="utf-8")
 
 
 # FUNCTIONS -- Commands
@@ -157,7 +240,7 @@ def init():
     for entry in CONTENT:
         shutil.move(FOLDER_BUILD / entry, FOLDER_THESIS / entry)
 
-    write_metadata()
+    write_generated()
 
     print(f"Created {FOLDER_THESIS} (your writing) and {FOLDER_BUILD} (machinery)")
     print("Next: edit thesis.toml, then run  python build.py")
@@ -168,13 +251,15 @@ def build(clean=False):
         sys.exit("No build/ folder yet. Run  python build.py --init  first.")
 
     config = load_config()
-    write_metadata(config)
+    write_generated(config)
 
-    # Inbox -> library -> references.bib
+    # Library -> references.bib (the inbox is parse_refs.py's job)
     # --------------------------------------------------
-    references.ingest()
-    n_refs = references.write_bib(FILE_BIB)
+    n_refs = parse_refs.write_bib(FILE_BIB)
     print(f"Bibliography: {n_refs} references from references/library", flush=True)
+    waiting = parse_refs.pending()
+    if waiting:
+        print(f"Note: {len(waiting)} file(s) waiting in references/inbox -- run  python parse_refs.py", flush=True)
 
     # Warn only: the PDF may not need every dataset
     # --------------------------------------------------
@@ -268,7 +353,9 @@ METADATA_TEMPLATE = r"""% ======================================================
 \providecommand{{\DocType}}{{[Unknown kind: \DocKind]}}
 \providecommand{{\DocDegree}}{{[Unknown kind: \DocKind]}}
 
-\newcommand{{\DocNature}}{{\DocType\ submitted to the \DocProgram\ of the \DocInstitution, in partial fulfillment of the requirements for the degree of \DocDegree.}}
+% Statement on the title and approval pages: \trNature from translations.toml,
+% or [document].nature when set
+\newcommand{{\DocNature}}{{{nature}}}
 
 % --------------------------------------------------------------
 % Supervision
@@ -314,6 +401,32 @@ METADATA_TEMPLATE = r"""% ======================================================
 \ifdefstring{{\IsDraft}}{{true}}{{
     \usepackage{{draftwatermark}}
 }}{{}}
+"""
+
+# Replaces the template's config/language.tex. Load order babel -> cleveref
+# -> hyperref is required. The second language serves the second abstract
+# (\DocBabelAlt, overlay/partials/abstract_alt.tex)
+LANGUAGE_TEMPLATE = r"""% ==============================================================
+% language.tex — GENERATED from thesis.toml by build.py
+% Do not edit: [document].language and .language_alt set it.
+% ==============================================================
+\usepackage[{alt},main={main}]{{babel}}
+\usepackage[useregional]{{datetime2}}
+\usepackage{{csquotes}}
+\newcommand{{\DocBabelAlt}}{{{alt}}}
+
+% --------------------------------------------------------------
+% References (load after babel)
+\usepackage{{hyperref}}
+\usepackage[{main}]{{cleveref}}
+"""
+
+# Replaces the template's config/bibliography.tex
+BIBLIOGRAPHY_TEMPLATE = r"""% ==============================================================
+% bibliography.tex — GENERATED from thesis.toml by build.py
+% Do not edit: [document].citation_style sets it.
+% ==============================================================
+\usepackage[backend=biber, style={style}]{{biblatex}}
 """
 
 

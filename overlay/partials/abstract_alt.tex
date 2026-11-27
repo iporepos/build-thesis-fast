@@ -1,0 +1,22 @@
+% ==============================================================
+% abstract_alt.tex — Academic
+% Abstract in the second language; text lives in frontmatter/.
+% Typeset in that language (hyphenation, quotes): \DocBabelAlt
+% comes from config/language.tex. Overlay from build-thesis-fast.
+% ==============================================================
+
+\thispagestyle{frontmatter}
+
+\begin{otherlanguage}{\DocBabelAlt}
+
+\frontmattertitle{\trAbstractAlt}
+
+\input{frontmatter/abstract_alt}
+
+\vspace{4mm}
+
+\noindent {\sffamily\bfseries \trKeywordsAlt:}\ \DocKeywordsAlt
+
+\end{otherlanguage}
+
+\clearpage

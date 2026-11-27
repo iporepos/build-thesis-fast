@@ -1,0 +1,108 @@
+# ==============================================================
+# translations.toml -- strings printed by the template, per language.
+# build.py renders the [document].language table into
+# definitions/translations.tex as \tr<Key> macros (build-thesis-fast).
+#
+# A value is a string, or a table when Portuguese varies it:
+#   {m = ..., f = ...}                    by the gender of the person it names
+#   {phd = ..., master = ..., bachelor = ...}   by [document].kind
+# Values are LaTeX: use single quotes when they contain backslashes.
+# ==============================================================
+
+[en]
+Abstract = "Abstract"
+AbstractAlt = "Resumo"
+Keywords = "Keywords"
+KeywordsAlt = "Palavras-chave"
+Acknowledgements = "Acknowledgements"
+SourceCode = "Source code"
+SourceCodeText = 'This document was produced with \LaTeX. The source code, figures and later revisions are available at:'
+Team = "Team"
+TableOfContents = "Table of Contents"
+ListOfFigures = "List of Figures"
+ListOfTables = "List of Tables"
+ListOfBoxes = "List of Boxes"
+TypePhd = "Doctoral Thesis"
+DegreePhd = "Doctor"
+TypeMaster = "Master's Thesis"
+DegreeMaster = "Master"
+TypeBachelor = "Undergraduate Thesis"
+DegreeBachelor = "Bachelor"
+Advisor = "Advisor"
+CoAdvisor = "Co-advisor"
+Examiner = "Examiner"
+ApprovedOn = "Approved on"
+Pages = "p."
+Acronyms = "Acronyms"
+Symbols = "Symbols"
+Glossary = "Glossary"
+References = "References"
+Appendix = "Appendix"
+Appendices = "Appendices"
+Chapter = "Chapter"
+Listing = "Code Block"
+Listings = "Code Blocks"
+AdmNote = "Note"
+AdmTip = "Tip"
+AdmImportant = "Important"
+AdmWarning = "Warning"
+AdmCaution = "Caution"
+Draft = "Draft"
+Nature = '\DocType\ submitted to the \DocProgram\ of the \DocInstitution, in partial fulfillment of the requirements for the degree of \DocDegree.'
+
+[en.theorems]
+theorem = "Theorem"
+lemma = "Lemma"
+corollary = "Corollary"
+definition = "Definition"
+example = "Example"
+remark = "Remark"
+
+[pt-BR]
+Abstract = "Resumo"
+AbstractAlt = "Abstract"
+Keywords = "Palavras-chave"
+KeywordsAlt = "Keywords"
+Acknowledgements = "Agradecimentos"
+SourceCode = "Código-fonte"
+SourceCodeText = 'Este documento foi produzido com \LaTeX. O código-fonte, as figuras e as revisões posteriores estão disponíveis em:'
+Team = "Equipe"
+TableOfContents = "Sumário"
+ListOfFigures = "Lista de Figuras"
+ListOfTables = "Lista de Tabelas"
+ListOfBoxes = "Lista de Quadros"
+TypePhd = "Tese"
+DegreePhd = { m = "Doutor", f = "Doutora" }
+TypeMaster = "Dissertação"
+DegreeMaster = { m = "Mestre", f = "Mestra" }
+TypeBachelor = "Trabalho de Conclusão de Curso"
+DegreeBachelor = { m = "Bacharel", f = "Bacharela" }
+Advisor = { m = "Orientador", f = "Orientadora" }
+CoAdvisor = { m = "Coorientador", f = "Coorientadora" }
+Examiner = { m = "Examinador", f = "Examinadora" }
+ApprovedOn = { phd = "Aprovada em", master = "Aprovada em", bachelor = "Aprovado em" }
+Pages = "p."
+Acronyms = "Lista de Abreviaturas e Siglas"
+Symbols = "Lista de Símbolos"
+Glossary = "Glossário"
+References = "Referências"
+Appendix = "Apêndice"
+Appendices = "Apêndices"
+Chapter = "Capítulo"
+Listing = "Código"
+Listings = "Códigos"
+AdmNote = "Nota"
+AdmTip = "Dica"
+AdmImportant = "Importante"
+AdmWarning = "Atenção"
+AdmCaution = "Cuidado"
+Draft = "Rascunho"
+Nature = { phd = '\DocType\ apresentada ao \DocProgram\ da \DocInstitution, como requisito parcial para obtenção do título de \DocDegree.', master = '\DocType\ apresentada ao \DocProgram\ da \DocInstitution, como requisito parcial para obtenção do título de \DocDegree.', bachelor = '\DocType\ apresentado ao \DocProgram\ da \DocInstitution, como requisito parcial para obtenção do título de \DocDegree.' }
+
+[pt-BR.theorems]
+theorem = "Teorema"
+lemma = "Lema"
+corollary = "Corolário"
+definition = "Definição"
+example = "Exemplo"
+remark = "Observação"

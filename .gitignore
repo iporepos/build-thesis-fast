@@ -236,3 +236,7 @@ __marimo__/
 
 # Reference PDFs: copyrighted, never shipped with the template
 /references/**/*.pdf
+
+# Root inbox: the user's incoming files, never shipped with the template
+/inbox/*
+!/inbox/README.md

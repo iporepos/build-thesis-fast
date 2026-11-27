@@ -1,7 +1,7 @@
 # references/inbox/
 
-Drop references here. The next `python build.py` (or `python references.py`)
-moves them into `references/library/`.
+Drop references here, then run `python parse_refs.py` to move them into
+`references/library/`. (`python build.py` reminds you when files are waiting.)
 
 | Folder | For |
 |---|---|
@@ -18,4 +18,4 @@ What to drop:
 - **A `.bib` alone**, even with many entries (Zotero, Mendeley export): each entry
   becomes a reference without PDF. Drop the PDFs later; they attach by DOI or title.
 
-Anything that can't be processed stays here, and the build tells you why.
+Anything that can't be processed stays here, and `parse_refs.py` tells you why.

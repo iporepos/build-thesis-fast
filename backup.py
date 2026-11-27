@@ -18,7 +18,7 @@ from pathlib import Path
 
 from thesiskit import ROOT, collect_files, load_config, timestamp, unique_path, write_zip
 
-DEFAULT_INCLUDE = ["thesis.toml", "thesis", "scripts", "agents", "references", "data"]
+DEFAULT_INCLUDE = ["thesis.toml", "thesis", "scripts", "agents", "references", "data", "inbox"]
 DEFAULT_EXCLUDE = ["__pycache__", ".ipynb_checkpoints"]
 DEFAULT_KEEP = 10
 

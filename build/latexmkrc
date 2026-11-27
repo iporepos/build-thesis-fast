@@ -36,3 +36,13 @@ sub run_makeindex {
 # \input{chapters/...} and images resolve there. references.bib is
 # generated into build/ by build.py from references/library
 ensure_path('TEXINPUTS', '../thesis/');
+
+# --------------------------------------------------------------
+# Unwrapped log lines (TeX wraps at 79 characters by default), so
+# /check can read file paths and warnings reliably
+$ENV{max_print_line} = 10000;
+
+# --------------------------------------------------------------
+# Never wait for keyboard input on an error (build.py would hang),
+# stop at the first error, and report errors as file:line: message
+set_tex_cmds('-interaction=nonstopmode -halt-on-error -file-line-error %O %S');

@@ -1,8 +1,8 @@
 """
-Reference library: process the inbox and write the bibliography.
+Parse references: file the inbox into the library.
 
 Usage:
-    python references.py      move references/inbox/ into references/library/
+    python parse_refs.py      move references/inbox/ into references/library/
 
 Drop files into references/inbox/<kind>/, optionally inside a subject
 subfolder (inbox/papers/hydrology/...), where <kind> is:
@@ -20,8 +20,9 @@ Author_YYYY_a.pdf and Author_YYYY_a.md (metadata + notes), and
 Author_YYYY_a is its citation key: \\cite{Author_YYYY_a}.
 
 Processed files leave the inbox; files that could not be processed stay
-there and are reported. build.py runs ingest() and write_bib() before
-every compile.
+there and are reported. Run it yourself after dropping files: build.py
+never touches the inbox. It only calls write_bib() to turn the library
+into the bibliography, and warns when the inbox has files waiting.
 """
 
 import re
@@ -370,7 +371,7 @@ def write_bib(file_output):
         ]
         entries.append(f"@{data['entry_type']}{{{file_note.stem},\n" + ",\n".join(fields) + "\n}")
 
-    header = "% GENERATED from references/library by references.py -- do not edit\n\n"
+    header = "% GENERATED from references/library by build.py -- do not edit\n\n"
     Path(file_output).write_text(header + "\n\n".join(entries) + "\n", encoding="utf-8")
     return len(entries)
 
@@ -389,6 +390,13 @@ def _bib_escape(key, value):
     if key == "month" and value[:3].lower() in MONTHS:
         return str(MONTHS.index(value[:3].lower()) + 1)
     return re.sub(r"(?<!\\)([&%])", r"\\\1", value)
+
+
+def pending():
+    """PDF and .bib files waiting in the inbox (build.py warns about them)."""
+    if not FOLDER_INBOX.exists():
+        return []
+    return [f for f in FOLDER_INBOX.rglob("*") if f.suffix.lower() in (".pdf", ".bib")]
 
 
 def main():

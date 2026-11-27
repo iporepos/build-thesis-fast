@@ -15,6 +15,10 @@
 # Document
 [document]
 kind = "phd"                  # phd | master | bachelor
+language = "en"               # main language: en | pt-BR
+language_alt = "pt-BR"        # second abstract: en | pt-BR
+citation_style = ""           # ieee | abnt | apa | authoryear | numeric; empty: ieee (en), abnt (pt-BR)
+nature = ""                   # statement on the title page; empty: standard one for kind and language
 title = "[Thesis Title: A Long and Descriptive Title Spanning More Than One Line]"
 subtitle = ""                 # empty hides it
 keywords = ["[Keyword One]", "[Keyword Two]", "[Keyword Three]"]
@@ -29,6 +33,7 @@ version = "[Version]"
 [author]
 first_names = "[Author First Names]"
 last_name = "[Author Last Name]"
+gender = "m"                  # m | f -- Portuguese titles agree with it (Doutor/Doutora)
 
 # --------------------------------------------------------------
 # Institution
@@ -44,24 +49,30 @@ logo = "images/logo.png"      # relative to thesis/; empty hides it
 [supervision]
 advisor = "Prof. Dr. [Advisor Name]"
 coadvisor = "Prof. Dr. [Co-advisor Name]"   # empty hides it
+advisor_gender = "m"          # m | f (Orientador/Orientadora)
+coadvisor_gender = "m"        # m | f (Coorientador/Coorientadora)
 
 # --------------------------------------------------------------
 # Committee -- one [[committee]] block per member, in signing order.
 # role: "advisor", "coadvisor", "examiner" or any free text.
+# gender: m | f, for Portuguese role names (Examinador/Examinadora).
 # institution defaults to [institution].university when omitted.
 [[committee]]
 name = "Prof. Dr. [Advisor Name]"
 role = "advisor"
+gender = "m"
 
 [[committee]]
 name = "Prof. Dr. [Examiner B Name]"
 institution = "[Examiner B Institution]"
 role = "examiner"
+gender = "m"
 
 [[committee]]
 name = "Prof. Dr. [Examiner C Name]"
 institution = "[Examiner C Institution]"
 role = "examiner"
+gender = "m"
 
 # --------------------------------------------------------------
 # Dates -- empty year/date fall back to the build date
@@ -130,5 +141,5 @@ exclude = ["__pycache__", ".ipynb_checkpoints", "references/library/*.pdf"]
 [backup]
 destination = ""              # e.g. "C:/Users/you/OneDrive/thesis-backups"
 keep = 10                     # newest backups kept at the destination
-include = ["thesis.toml", "thesis", "scripts", "agents", "references", "data"]
+include = ["thesis.toml", "thesis", "scripts", "agents", "references", "data", "inbox"]
 exclude = ["__pycache__", ".ipynb_checkpoints"]

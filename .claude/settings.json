@@ -6,7 +6,13 @@
       "Bash(.venv/Scripts/python build.py *)",
       "Bash(.venv/Scripts/python snapshot.py)",
       "Bash(.venv/Scripts/python snapshot.py *)",
-      "Bash(.venv/Scripts/python .claude/skills/polish/check_latex.py *)"],
+      "Bash(.venv/Scripts/python .claude/skills/polish/check_latex.py *)",
+      "Bash(.venv/Scripts/python parse_refs.py)",
+      "Bash(.venv/Scripts/python parse_refs.py *)",
+      "Bash(.venv/Scripts/python .claude/skills/check/check_thesis.py)",
+      "Bash(.venv/Scripts/python .claude/skills/check/check_thesis.py *)"
+    ],
+
     "ask": [],
     "deny": [
       "Bash(git add *)",

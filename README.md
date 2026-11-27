@@ -10,6 +10,8 @@ made to be copied and worked on with Claude Code.
 thesis.toml     title, author, advisor, committee, keywords...
 thesis/         your writing: chapters, abstracts, references, images
 thesis.pdf      the result
+inbox/          drop anything you bring in (advisor's comments, figures, data,
+                drafts); ask Claude to sort it into the right place
 references/     drop papers in inbox/; they land in library/ as PDF + notes
 data/           your light input data (originals; scripts only read from here)
 scripts/        your own scripts: processing, figures, tables
@@ -21,6 +23,7 @@ agents/         how Claude helps you: WRITING_STYLE.md (replace it with your own
 | Command | Does |
 |---|---|
 | `python build.py` | turns `thesis.toml` + `thesis/` into `thesis.pdf` |
+| `python parse_refs.py` | files papers dropped in `references/inbox/` into the library |
 | `python snapshot.py "note"` | saves a light version of your work in `snapshots/` |
 | `python backup.py` | copies your work, light data included, to a safe place |
 
@@ -30,6 +33,8 @@ In Claude Code:
 |---|---|
 | `/polish chapter_b light` | improves style and grammar of a chapter or section (`light`, `standard`, `deep`), content untouched, snapshot first |
 | `/prompt` | runs the request you wrote in `agents/PROMPT.md` |
+| `/read-paper Beven_2006_a` | reads a reference's PDF and writes its summary into the note (`new`: all unread) |
+| `/check` | builds and lists what's wrong or unfinished: broken references and citations, leftover placeholders, TODO notes, figures never mentioned... (`/check final` before the deposit) |
 
 Everything else is machinery: `cache/` (fast intermediate data written by
 scripts, safe to delete), `snapshots/`, `build/`, `overlay/`, `thesiskit.py`
@@ -168,7 +173,13 @@ Open `thesis.pdf`. Rebuild whenever you like; only what changed is recompiled.
 ## References
 
 Drop files into `references/inbox/papers/`, `reports/` or `misc/` (subfolders
-become subjects, e.g. `papers/hydrology/`). The next build files them:
+become subjects, e.g. `papers/hydrology/`), then file them into the library:
+
+```
+python parse_refs.py
+```
+
+It prints what was added, attached, skipped or left in the inbox (and why). What works:
 
 - a **PDF + `.bib` with the same name**: always works;
 - a **PDF alone**: works when it shows a DOI (details come from doi.org);
@@ -177,10 +188,39 @@ become subjects, e.g. `papers/hydrology/`). The next build files them:
 
 Each reference becomes two files in `references/library/`: `Beven_2006_a.pdf` and
 `Beven_2006_a.md` (details + room for your notes). The file name is the citation
-key: `\cite{Beven_2006_a}`. The bibliography is rebuilt from the library on every
-build; to fix a reference, edit the top section of its `.md` file. Anything the
-build can't file stays in the inbox, with the reason printed.
-`python references.py` files the inbox without building.
+key: `\cite{Beven_2006_a}`. `python build.py` rebuilds the bibliography from the
+library every time (and reminds you if the inbox has files waiting); to fix a
+reference, edit the top section of its `.md` file.
+
+In Claude Code, `/read-paper Beven_2006_a` reads the PDF and fills the note's
+Overview: highlights, summary, findings and quotes with page numbers, and how the
+paper relates to your thesis. `/read-paper new` does it for every unread paper.
+Your own notes go under *Comments*; Claude never touches them.
+
+### Language and citation style
+
+The thesis can be in English or Brazilian Portuguese. In `thesis.toml`:
+
+```toml
+[document]
+language = "pt-BR"        # main text: en | pt-BR
+language_alt = "en"       # the second abstract
+citation_style = ""       # empty: ABNT for pt-BR, IEEE for en; or ieee | abnt | apa | authoryear | numeric
+```
+
+Everything the template prints follows: headings (Sumário, Resumo, Referências),
+the title page (Dissertação apresentada ao...), "Figura 2.1", `\Cref` ("Capítulo 2",
+"Tabela 3.1"), dates and hyphenation. The *Resumo* comes before the *Abstract*.
+Your own text, chapter titles (`[chapters]`) and abstracts are yours to write in
+the language you choose.
+
+Portuguese titles agree with gender: set `gender = "m"` or `"f"` for the author
+(Doutor/Doutora, Mestre/Mestra), `advisor_gender` / `coadvisor_gender`
+(Orientador/Orientadora) and each committee member (Examinador/Examinadora).
+
+The title-page statement reads "...apresentada ao [program] da [university]...". If
+your institution's name is masculine (Instituto...) or your program wants other
+wording, write the whole sentence in `[document].nature`.
 
 ### Tips
 
@@ -228,7 +268,7 @@ They go to `snapshots/thesis_YYYY-MM-DD-HH-mm_<note>.zip`. Take one before big c
 (and before asking Claude to polish a chapter). To go back, unzip one into the project folder.
 
 **Backups** protect against a lost or broken computer. They copy the current state, light
-`data/` and all of `references/` included, to a folder outside the project. Set it once in `thesis.toml`:
+`data/`, `inbox/` and all of `references/` included, to a folder outside the project. Set it once in `thesis.toml`:
 
 ```toml
 [backup]

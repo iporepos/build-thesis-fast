@@ -21,6 +21,7 @@ User-owned (edit when asked):
 |---|---|
 | `thesis.toml` | all metadata, `[data]` paths, `[snapshot]` and `[backup]` settings |
 | `thesis/` | the writing: `chapters/`, `frontmatter/`, `content.tex` (chapter order), `appendix.tex`, `images/`, `tables/` |
+| `inbox/` | general drop zone for anything the user brings in; sorted by Claude on request (see "Root inbox") |
 | `references/inbox/` | `papers/`, `reports/`, `misc/`: drop zone for PDFs and `.bib` files |
 | `references/library/` | one reference = `Key.pdf` + `Key.md` sidecars; `Key` is the citation key |
 | `scripts/` | the user's Python scripts (see "Scripts") |
@@ -36,13 +37,13 @@ Machinery (do not edit unless the user explicitly asks to change the template it
 | `build.py` | `python build.py` builds `thesis.pdf`; `--clean`; `--init` (once) |
 | `snapshot.py` | `python snapshot.py "note"` zips a light version into `snapshots/` |
 | `backup.py` | `python backup.py` zips the current state to `[backup].destination` |
-| `references.py` | files the inbox into the library and writes `build/references.bib`; run by `build.py` |
+| `parse_refs.py` | `python parse_refs.py` files the inbox into the library; `build.py` uses its `write_bib()` |
 | `thesiskit.py` | helpers for scripts: `data()`, `cached()`, `save()`, `load()` |
 | `build/` | LaTeX machinery + aux files; finds `thesis/` via `TEXINPUTS` (`build/latexmkrc`) |
 | `overlay/` | our replacements of losalamos template files, applied only at `--init` |
 | `cache/` | intermediate data written by `thesiskit`; regenerable, safe to delete |
 | `pyproject.toml` | installs `thesiskit` into `.venv` (`-e .` in `requirements.txt`) |
-| `.claude/skills/` | `/polish` (with `check_latex.py`) and `/prompt` |
+| `.claude/skills/` | `/polish` (with `check_latex.py`), `/prompt`, `/read-paper`, `/check` (with `check_thesis.py`) |
 
 `build/definitions/metadata.tex` is generated from `thesis.toml` on every build.
 Never edit it: change `thesis.toml`.
@@ -69,8 +70,12 @@ Never edit it: change `thesis.toml`.
 - Never delete or overwrite user files (`thesis/`, `scripts/`, `data/`, `agents/`)
   without asking. `data/` is read-only for scripts.
 - After editing anything that feeds the PDF, run `python build.py`. If it fails,
-  read `build/main.log` (search for lines starting with `!`), fix the cause, and
-  report in plain words.
+  run `.venv/Scripts/python .claude/skills/check/check_thesis.py`: it reads
+  `build/main.log` and points to `file:line` for each error. Fix the cause and
+  report in plain words. LaTeX runs non-interactively (`build/latexmkrc`), so a
+  failed build ends with an error instead of waiting for input.
+- Before the author sends the thesis anywhere, suggest `/check` (`/check final`
+  before the deposit).
 
 ## thesis.toml
 
@@ -80,6 +85,18 @@ Never edit it: change `thesis.toml`.
 - `[chapters]`: each key `K` (letters only) becomes `\ChapterKTitle`, used as
   `\chapter{\ChapterKTitle}` in the chapter file.
 - `[[committee]]`: one block per member; `role` is `advisor`, `coadvisor`, `examiner` or free text.
+- Language: `[document].language` (`en` | `pt-BR`) sets babel, cleveref, dates
+  and every template string; `language_alt` is the second abstract's language.
+  `citation_style` (`ieee` | `abnt` | `apa` | `authoryear` | `numeric`) defaults
+  to `ieee` for `en` and `abnt` for `pt-BR`. Chapter titles under `[chapters]`
+  and the text in `thesis/` are the author's: switching language does not
+  translate them.
+- Gender (`m` | `f`) in `[author].gender`, `[supervision].advisor_gender` /
+  `coadvisor_gender` and each `[[committee]]` `gender` picks Portuguese forms
+  (Doutor/Doutora, Orientador/Orientadora, Examinador/Examinadora).
+- `[document].nature` overrides the title-page statement. The Portuguese default
+  reads "...apresentada ao <program> da <institution>..."; if the institution
+  is masculine (Instituto...), the author must set `nature` with "do".
 - `[pages]`: `catalog`, `source_code`, `chapter_covers` switch optional pages
   (default `true`, also when missing). With covers off, `\chaptercover` calls in
   `thesis/content.tex` print nothing; leave them in place.
@@ -145,8 +162,10 @@ Report them, or with permission insert `% TODO(claude): ...` comments where they
 
 ## References
 
-- `build.py` runs `references.ingest()` then `references.write_bib()` before
-  compiling. `build/references.bib` is generated: never edit it.
+- `python parse_refs.py` files the inbox into the library; only it touches the
+  inbox, and only when run. `build.py` calls `parse_refs.write_bib()` to
+  generate `build/references.bib` from the library (never edit it) and warns
+  when the inbox has files waiting.
 - Inbox rules: a PDF + `.bib` with the same stem is a pair; a PDF alone is looked
   up by DOI at doi.org; a `.bib` alone (any number of entries) becomes notes
   without PDF, and a later PDF attaches to its note by DOI or title. The `.bib`
@@ -158,10 +177,38 @@ Report them, or with permission insert `% TODO(claude): ...` comments where they
   (below the frontmatter) is for reading notes; it never reaches the `.bib`.
 - A PDF the inbox can't identify (scan, no DOI): read its first pages, write a
   `.bib` with the same stem next to it, mark anything uncertain in the field
-  `note = {CHECK: ...}`, tell the user, and rerun `python references.py`.
+  `note = {CHECK: ...}`, tell the user, and rerun `python parse_refs.py`.
+- The `/read-paper` skill (`.claude/skills/read-paper/SKILL.md`) fills a note's
+  `# Overview` from its PDF. Follow it whenever you summarize a library paper.
+  The author's `# Comments` section is never edited.
 - When asked what the references say, read the library `.md` notes first and
   the PDFs only for detail. Quote with page numbers. Never attribute a claim to a
-  reference without having read it in the PDF or the note.
+  reference without having read it in the PDF or the note. If the relevant notes
+  have no Overview yet, offer `/read-paper` for them.
+
+## Root inbox
+
+`inbox/` holds files the user brought in and has not placed yet. When asked to
+sort it (or told a file is there):
+
+1. List every file (not `README.md`) and look inside each enough to know what it
+   is: open images and PDFs, read the first rows of tables, skim documents.
+2. Propose, per file, a destination and an action, then wait for the author's
+   go-ahead:
+   - figure, photo, logo -> `thesis/images/` (keep a clear lowercase name);
+   - data -> `data/` if light, or leave it where the author keeps heavy data;
+     register it under `[data]` in `thesis.toml` either way;
+   - paper or report to cite -> `references/inbox/<papers|reports|misc>/`, then
+     run `python parse_refs.py`;
+   - advisor or committee feedback (annotated PDF, email, notes) -> go through
+     it with the author; log their decisions in `agents/MEMORY.md` under
+     "Advisor and committee"; keep the file in `inbox/` or archive it where they say;
+   - text drafts -> material for the author's chapters; never paste them into
+     `thesis/` without being asked, and then follow the writing rules;
+   - anything unclear -> ask.
+3. Move files (do not copy and leave duplicates). Never delete anything from
+   `inbox/` without asking.
+4. Report what went where.
 
 ## Thesis memory
 
@@ -328,4 +375,10 @@ scripts/rainfall_anomaly/
   content to `thesis/`. Changes to `overlay/` affect only new projects.
 - `build.py` renders `metadata.tex` from `METADATA_TEMPLATE`, mirroring the
   library's own file with the committee replaced by `\DocCommittee`.
+- It also generates `definitions/translations.tex` from
+  `build/definitions/translations.toml` (both languages, same keys; `{m, f}` or
+  `{phd, master, bachelor}` tables for varying forms), `config/language.tex`
+  and `config/bibliography.tex`. A new template string needs a key in both
+  language tables. A new language needs a table, a `LANGUAGES` entry (babel and
+  cleveref name) and a `DEFAULT_CITATION` entry in `build.py`.
 - Test machinery changes in a scratch copy of the project, never on the user's thesis.
